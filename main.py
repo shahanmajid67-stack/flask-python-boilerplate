@@ -13,9 +13,9 @@ def upload_video():
     file = request.files['video']
     if file.filename == '':
         return jsonify({'error': 'No selected file'}), 400
-    # file.save('/tmp/' + file.filename)
-    return jsonify({'message': 'Video uploaded successfully'})
+    if file:
+        file.save(f"/tmp/{file.filename}")
+        return jsonify({'message': 'Video uploaded successfully'})
 
 if __name__ == '__main__':
     app.run(debug=True)
-
