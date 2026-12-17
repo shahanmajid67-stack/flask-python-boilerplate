@@ -13,7 +13,7 @@ def home():
 @app.route('/process', methods=['POST'])
 def process_video():
     if 'video' not in request.files:
-    return jsonify({'error': 'No file provided'}), 400
+        return jsonify({'error': 'No file provided'}), 400
     file = request.files['video']
     if file.filename == '':
         return jsonify({'error': 'No selected file'}), 400
