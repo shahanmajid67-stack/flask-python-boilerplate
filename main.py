@@ -1,10 +1,11 @@
 from flask import Flask, request, jsonify
 import os
 from moviepy.editor import VideoFileClip
+import openai
 
 app = Flask(__name__)
-
 UPLOAD_FOLDER = '/tmp'
+client = openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
 @app.route('/')
 def home():
@@ -21,8 +22,16 @@ def process_video():
         filepath = os.path.join(UPLOAD_FOLDER, file.filename)
         file.save(filepath)
         clip = VideoFileClip(filepath)
-        clip.audio.write_audiofile(f"/tmp/{file.filename.split('.')[0]}.mp3")
-        return jsonify({'message': 'Audio extracted successfully'})
+        audio_path = f"/tmp/{file.filename.split('.')[0]}.mp3"
+        clip.audio.write_audiofile(audio_path)
+        
+        with open(audio_path, "rb") as audio_file:
+            transcript = client.audio.transcriptions.create(
+                model="whisper-1", 
+                file=audio_file
+            )
+        
+        return jsonify({'message': 'Audio processed', 'transcript': transcript.text})
 
 if __name__ == '__main__':
     app.run(debug=True)
